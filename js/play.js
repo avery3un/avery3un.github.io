@@ -626,5 +626,5 @@
     };
   }
 
-  window.PlayPage = { mount: mount };
+  window.PlayPage = { mount: mount, attachTilt: attachTilt };   // work 页的卡片也用同样的倾斜
 })();

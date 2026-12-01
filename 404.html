@@ -8,11 +8,11 @@
     GitHub Pages 只认识真实存在的文件。
     当有人直接打开 /about、/work、/play 时，GitHub 会显示这个 404 页面，
     下面这段代码会马上把他们送回首页，并告诉首页要显示哪个板块。
-    想加新页面时，把名字加到下面的 (about|work|play) 里。
+    想加新页面时，把名字加到下面的 (about|play|work…) 里；work/项目名 会自动认出来。
   -->
   <script>
     (function () {
-      var m = location.pathname.match(/^(.*?\/)(about|work|play)\/?$/);
+      var m = location.pathname.match(/^(.*?\/)(about|play|work(?:\/[a-z0-9-]+)?)\/?$/);
       if (m) {
         location.replace(m[1] + '?p=' + m[2] + location.hash);
       }

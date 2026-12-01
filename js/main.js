@@ -12,7 +12,11 @@
   var ROUTES = {
     about: 'About',
     work: 'Work',
-    play: 'Play'
+    play: 'Play',
+    // work 详情页（模板 id 是 page-work-名字）
+    'work/openpaths': 'OpenPaths',
+    'work/vice-versa': 'Vice Versa',
+    'work/tcssa': 'TCSSA'
   };
   var DEFAULT_ROUTE = 'about';
   var SITE_NAME = 'Avery Sun';
@@ -20,7 +24,7 @@
   var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
   /* ---------- 网址解析：同时支持 username.github.io/ 和 username.github.io/仓库名/ ---------- */
-  var routeRe = new RegExp('^(.*?/)(?:(' + Object.keys(ROUTES).join('|') + ')/?)?(?:index\\.html)?$');
+  var routeRe = new RegExp('^(.*?/)(?:(' + Object.keys(ROUTES).sort(function (a, b) { return b.length - a.length; }).join('|') + ')/?)?(?:index\\.html)?$');
 
   function parsePath(pathname) {
     var m = pathname.match(routeRe);
@@ -50,8 +54,22 @@
     play: function (root) {
       var el = root.querySelector('[data-play]');
       return el && window.PlayPage ? window.PlayPage.mount(el) : null;
+    },
+    work: function (root) {
+      var el = root.querySelector('[data-work]');
+      return el && window.WorkPage ? window.WorkPage.mount(el) : null;
     }
   };
+
+  function section(route) { return route.split('/')[0]; }   // work/openpaths → work
+
+  /* 链接一律写成相对网址（href="work"），这里改成以网站根目录为准，
+     这样在 /work/openpaths 里打开新标签页也不会跑到 /work/work */
+  function fixLinks(scope) {
+    scope.querySelectorAll('a[data-route]').forEach(function (a) {
+      a.setAttribute('href', BASE + a.dataset.route);
+    });
+  }
 
   /* ---------- 可替换图片：<img data-src="..."> 存在就显示图片、隐藏它前面的占位；
      不存在就继续显示占位（代码画的线条 / 斜体文字） ---------- */
@@ -101,7 +119,7 @@
 
   function setActive(route) {
     navLinks.forEach(function (a) {
-      var on = a.dataset.route === route;
+      var on = a.dataset.route === section(route);
       a.classList.toggle('is-active', on);
       if (on) a.setAttribute('aria-current', 'page');
       else a.removeAttribute('aria-current');
@@ -111,7 +129,7 @@
 
   /* ---------- 切换内容区 ---------- */
   function render(route, animate) {
-    var tpl = document.getElementById('page-' + route);
+    var tpl = document.getElementById('page-' + route.replace('/', '-'));
     if (!tpl) return;
     var token = ++renderToken;
 
@@ -119,8 +137,10 @@
       if (token !== renderToken) return;
       if (cleanupPage) { cleanupPage(); cleanupPage = null; }
       view.replaceChildren(tpl.content.cloneNode(true));
-      view.dataset.page = route;
-      if (PAGE_SETUP[route]) cleanupPage = PAGE_SETUP[route](view) || null;
+      view.dataset.page = section(route);
+      fixLinks(view);
+      var setup = PAGE_SETUP[section(route)];
+      if (setup) cleanupPage = setup(view) || null;
     }
 
     if (!animate || reduceMotion.matches) {
@@ -172,6 +192,7 @@
     initial = parsePath(location.pathname).route || DEFAULT_ROUTE;
   }
 
+  fixLinks(document);
   go(initial, { push: false, animate: false });
   moveIndicator(true);
 

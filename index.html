@@ -196,12 +196,188 @@
     </section>
   </template>
 
-  <!-- ───── WORK ───── -->
+  <!-- ───── WORK ─────
+       · 列表顺序就是下面 <a class="work-item"> 的顺序
+       · 封面是代码画的小场景，写在更下面的 <template id="cover-xxx"> 里
+       · 封面用到的素材：
+           images/work/openpaths/demo.mp4       （手机里循环播放的录屏）
+           images/work/vice-versa/1.jpg ~ 6.jpg （小红书笔记卡片的图，名字在 js/work.js 最上面）
+           images/work/tcssa/1.jpg ~ 3.jpg      （门票后面的三张活动照片）
+         没放图片时会显示柔和的色块占位 -->
   <template id="page-work">
-    <section class="coming-soon">
-      <p class="cs-title">coming soon</p>
-      <p class="cs-sub">Selected projects are on their way. Check back shortly!</p>
+    <section class="work" data-work>
+      <a class="work-item" href="work/openpaths" data-route="work/openpaths">
+        <div class="play-card wc" data-cover="openpaths" aria-hidden="true"></div>
+        <p class="work-meta"><span class="work-name">OpenPaths</span><span class="work-year">2026</span></p>
+      </a>
+      <a class="work-item" href="work/vice-versa" data-route="work/vice-versa">
+        <div class="play-card wc" data-cover="vice-versa" aria-hidden="true"></div>
+        <p class="work-meta"><span class="work-name">Vice Versa</span><span class="work-year">2025</span></p>
+      </a>
+      <a class="work-item" href="work/tcssa" data-route="work/tcssa">
+        <div class="play-card wc" data-cover="tcssa" aria-hidden="true"></div>
+        <p class="work-meta"><span class="work-name">TCSSA</span><span class="work-year">2024–now</span></p>
+      </a>
     </section>
+  </template>
+
+  <!-- ───── WORK 详情页（三个项目共用同一个版式）─────
+       改文字：直接改下面三个 template 里的内容 -->
+  <template id="page-work-openpaths">
+    <article class="case" data-work>
+      <a class="case-back" href="work" data-route="work">← all work</a>
+      <header class="case-head">
+        <h2 class="case-title">OpenPaths</h2>
+        <p class="case-year">2026</p>
+      </header>
+      <p class="case-lede">An app that helps people who feel overwhelmed find the right kind of support, one small step at a time.</p>
+      <dl class="case-facts">
+        <div><dt>Role</dt><dd>Product builder</dd></div>
+        <div><dt>Team</dt><dd>—</dd></div>
+        <div><dt>Tools</dt><dd>—</dd></div>
+      </dl>
+      <div class="play-card wc case-cover" data-cover="openpaths" aria-hidden="true"></div>
+      <section class="case-body">
+        <div class="case-block"><h3>Overview</h3><p>Project write-up coming soon.</p></div>
+        <div class="case-block"><h3>Process</h3><p>Project write-up coming soon.</p></div>
+        <div class="case-block"><h3>Outcome</h3><p>Project write-up coming soon.</p></div>
+      </section>
+      <a class="case-next" href="work/vice-versa" data-route="work/vice-versa"><span>next</span>Vice Versa →</a>
+    </article>
+  </template>
+
+  <template id="page-work-vice-versa">
+    <article class="case" data-work>
+      <a class="case-back" href="work" data-route="work">← all work</a>
+      <header class="case-head">
+        <h2 class="case-title">Vice Versa</h2>
+        <p class="case-year">2025</p>
+      </header>
+      <p class="case-lede">Stories and campaigns built for social, from the first idea to the numbers that followed.</p>
+      <dl class="case-facts">
+        <div><dt>Role</dt><dd>Marketer</dd></div>
+        <div><dt>Team</dt><dd>—</dd></div>
+        <div><dt>Tools</dt><dd>—</dd></div>
+      </dl>
+      <div class="play-card wc case-cover" data-cover="vice-versa" aria-hidden="true"></div>
+      <section class="case-body">
+        <div class="case-block"><h3>Overview</h3><p>Project write-up coming soon.</p></div>
+        <div class="case-block"><h3>Process</h3><p>Project write-up coming soon.</p></div>
+        <div class="case-block"><h3>Outcome</h3><p>Project write-up coming soon.</p></div>
+      </section>
+      <a class="case-next" href="work/tcssa" data-route="work/tcssa"><span>next</span>TCSSA →</a>
+    </article>
+  </template>
+
+  <template id="page-work-tcssa">
+    <article class="case" data-work>
+      <a class="case-back" href="work" data-route="work">← all work</a>
+      <header class="case-head">
+        <h2 class="case-title">TCSSA</h2>
+        <p class="case-year">2024–now</p>
+      </header>
+      <p class="case-lede">Events and stories for the Tufts Chinese Students &amp; Scholars Association.</p>
+      <dl class="case-facts">
+        <div><dt>Role</dt><dd>—</dd></div>
+        <div><dt>Team</dt><dd>—</dd></div>
+        <div><dt>Tools</dt><dd>—</dd></div>
+      </dl>
+      <div class="play-card wc case-cover" data-cover="tcssa" aria-hidden="true"></div>
+      <section class="case-body">
+        <div class="case-block"><h3>Overview</h3><p>Project write-up coming soon.</p></div>
+        <div class="case-block"><h3>Process</h3><p>Project write-up coming soon.</p></div>
+        <div class="case-block"><h3>Outcome</h3><p>Project write-up coming soon.</p></div>
+      </section>
+      <a class="case-next" href="work/openpaths" data-route="work/openpaths"><span>next</span>OpenPaths →</a>
+    </article>
+  </template>
+
+  <!-- ───── WORK 封面场景（列表和详情页共用）───── -->
+  <template id="cover-openpaths">
+    <div class="wc-scene op">
+      <svg class="op-tree" viewBox="0 0 560 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <g class="op-edges">
+          <path d="M280 24 C280 70 150 64 150 110"/><path d="M280 24 C280 70 410 64 410 110"/>
+          <path d="M150 110 C150 160 80 160 80 210"/><path d="M150 110 C150 160 210 160 210 210"/>
+          <path d="M410 110 C410 160 350 160 350 210"/><path d="M410 110 C410 160 480 160 480 210"/>
+          <path d="M80 210 C80 270 46 262 46 320"/><path d="M80 210 C80 270 116 262 116 320"/>
+          <path d="M210 210 C210 270 180 262 180 320"/><path d="M210 210 C210 270 240 262 240 320"/>
+          <path d="M350 210 C350 270 320 262 320 320"/><path d="M350 210 C350 270 380 262 380 320"/>
+          <path d="M480 210 C480 270 446 262 446 320"/><path d="M480 210 C480 270 514 262 514 320"/>
+          <path d="M46 320 v46 M116 320 v46 M180 320 v46 M240 320 v46 M320 320 v46 M380 320 v46 M446 320 v46 M514 320 v46" stroke-dasharray="2 5"/>
+        </g>
+        <path class="op-path" pathLength="1" d="M280 24 C280 70 410 64 410 110 C410 160 480 160 480 210 C480 270 514 262 514 320 L514 366"/>
+        <g class="op-nodes">
+          <circle cx="280" cy="24" r="4"/><circle cx="150" cy="110" r="4"/><circle cx="410" cy="110" r="4"/>
+          <circle cx="80" cy="210" r="4"/><circle cx="210" cy="210" r="4"/><circle cx="350" cy="210" r="4"/><circle cx="480" cy="210" r="4"/>
+          <circle cx="46" cy="320" r="4"/><circle cx="116" cy="320" r="4"/><circle cx="180" cy="320" r="4"/><circle cx="240" cy="320" r="4"/>
+          <circle cx="320" cy="320" r="4"/><circle cx="380" cy="320" r="4"/><circle cx="446" cy="320" r="4"/><circle cx="514" cy="320" r="4"/>
+        </g>
+        <g class="op-hi">
+          <circle cx="280" cy="24" r="4" style="--d:0s"/><circle cx="410" cy="110" r="4" style="--d:.3s"/>
+          <circle cx="480" cy="210" r="4" style="--d:.6s"/><circle cx="514" cy="320" r="4" style="--d:.9s"/>
+        </g>
+      </svg>
+
+      <div class="op-phone">
+        <div class="op-screen">
+          <div class="op-app">
+            <p class="op-app-title">OpenPaths</p>
+            <span class="op-app-msg is-in"></span>
+            <span class="op-app-msg is-out"></span>
+            <span class="op-app-msg is-in short"></span>
+            <span class="op-app-chip"></span><span class="op-app-chip"></span><span class="op-app-chip"></span>
+            <span class="op-app-input"></span>
+          </div>
+          <video class="op-video" muted loop playsinline preload="none" data-src="images/work/openpaths/demo.mp4"></video>
+        </div>
+        <span class="op-island"></span>
+      </div>
+
+      <div class="op-bubble b1" style="--i:0"><span>I'm feeling overwhelmed…</span></div>
+      <div class="op-bubble b2 is-blue" style="--i:1"><span>Here's who can help →</span></div>
+      <div class="op-bubble b3" style="--i:2"><span class="op-typing"><i></i><i></i><i></i></span></div>
+    </div>
+  </template>
+
+  <template id="cover-vice-versa">
+    <div class="wc-scene vv">
+      <div class="vv-cols">
+        <div class="vv-col" data-col="0"><div class="vv-track"></div></div>
+        <div class="vv-col" data-col="1"><div class="vv-track"></div></div>
+      </div>
+      <div class="vv-tag">
+        <svg viewBox="0 0 80 28" aria-hidden="true">
+          <defs><linearGradient id="vvFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FF2E4D" stop-opacity=".22"/><stop offset="1" stop-color="#FF2E4D" stop-opacity="0"/></linearGradient></defs>
+          <path class="vv-area" d="M2 24 L14 21 L24 22.5 L34 17 L44 18.5 L54 11 L64 12 L78 4 L78 28 L2 28 Z" fill="url(#vvFill)"/>
+          <polyline class="vv-line" pathLength="1" points="2,24 14,21 24,22.5 34,17 44,18.5 54,11 64,12 78,4"/>
+          <circle class="vv-dot" cx="78" cy="4" r="2.4"/>
+        </svg>
+        <span class="vv-label">engagement <b>↑</b></span>
+      </div>
+    </div>
+  </template>
+
+  <template id="cover-tcssa">
+    <div class="wc-scene tc">
+      <div class="tc-stage">
+        <figure class="tc-photo p1"><div class="tc-ph" style="--c:#E9D8C4"><img data-src="images/work/tcssa/1.jpg" alt=""></div></figure>
+        <figure class="tc-photo p2"><div class="tc-ph" style="--c:#CFDCE6"><img data-src="images/work/tcssa/2.jpg" alt=""></div></figure>
+        <figure class="tc-photo p3"><div class="tc-ph" style="--c:#E6CFD3"><img data-src="images/work/tcssa/3.jpg" alt=""></div></figure>
+        <div class="tc-ticket">
+          <div class="tc-main">
+            <p class="tc-eyebrow">Admit one · Event pass</p>
+            <p class="tc-name">TCSSA</p>
+            <p class="tc-sub">Tufts · 2024–now</p>
+          </div>
+          <div class="tc-stub">
+            <span class="tc-admit">ADMIT</span>
+            <span class="tc-no">No. 0024</span>
+            <span class="tc-barcode"></span>
+          </div>
+        </div>
+      </div>
+    </div>
   </template>
 
   <!-- ───── PLAY ─────
@@ -231,6 +407,7 @@
   <script src="data/friends.js"></script>
   <script src="js/about.js"></script>
   <script src="js/play.js"></script>
+  <script src="js/work.js"></script>
   <script src="js/main.js"></script>
 </body>
 </html>
