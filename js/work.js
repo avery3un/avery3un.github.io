@@ -1,6 +1,6 @@
 /* ==========================================================
    Work 页：三张项目封面（每张是一个代码画的小场景）
-   1. OpenPaths  —— 手机样机循环播放录屏 + 聊天气泡 + 背景决策树
+   1. OpenPaths  —— 指南针轨道（在 js/openpaths.js）
    2. Vice Versa —— 两列小红书风格笔记卡片，无限向上滚动 + 数据小标签
    3. TCSSA      —— 活动门票 + 后面叠着三张照片
    鼠标倾斜效果和 play 页共用（js/play.js 里的 attachTilt）
@@ -52,32 +52,6 @@
     }, { rootMargin: '120px' });
     io.observe(node);
     return function () { io.disconnect(); };
-  }
-
-
-  /* ======================================================
-     1. OpenPaths：手机里的录屏（看到时才加载、播放）
-     ====================================================== */
-  function mountOpenPaths(card) {
-    var video = card.querySelector('.op-video');
-    if (!video) return null;
-    var started = false;
-    video.addEventListener('playing', function () { video.classList.add('is-ready'); });
-    video.addEventListener('error', function () { video.remove(); }, true);
-
-    var stop = watchVisible(card, function (visible) {
-      if (visible && !reduceMotion.matches) {
-        if (!started) {
-          started = true;
-          video.src = video.getAttribute('data-src');
-        }
-        var p = video.play();
-        if (p && p.catch) p.catch(function () {});
-      } else if (started) {
-        video.pause();
-      }
-    });
-    return function () { stop(); video.pause(); };
   }
 
 
@@ -174,16 +148,23 @@
   }
 
 
-  var MOUNTERS = { 'openpaths': mountOpenPaths, 'vice-versa': mountViceVersa, 'tcssa': mountTcssa };
+  // OpenPaths 的封面是指南针轨道，写在 js/openpaths.js
+  function mountOpenPathsZoom(card) {
+    return window.OpenPaths ? window.OpenPaths.mountOrbit(card) : null;
+  }
+  var MOUNTERS = { 'openpaths': mountOpenPathsZoom, 'vice-versa': mountViceVersa, 'tcssa': mountTcssa };
 
   /* ---------- 挂载：把封面场景放进每个 [data-cover] 卡片 ---------- */
   function mount(root) {
     var cleanups = [];
+    // 有专门详情页的项目（OpenPaths）：整页由 js/openpaths.js 生成
+    if (root.getAttribute('data-case') === 'openpaths' && window.OpenPaths) {
+      cleanups.push(window.OpenPaths.mountCase(root));
+    }
     root.querySelectorAll('[data-cover]').forEach(function (card) {
       var name = card.getAttribute('data-cover');
       var tpl = document.getElementById('cover-' + name);
-      if (!tpl) return;
-      card.appendChild(tpl.content.cloneNode(true));
+      if (tpl) card.appendChild(tpl.content.cloneNode(true));
       var scene = card.querySelector('.wc-scene');
       if (MOUNTERS[name]) cleanups.push(MOUNTERS[name](card));
       if (window.PlayPage && window.PlayPage.attachTilt) cleanups.push(window.PlayPage.attachTilt(card, scene));

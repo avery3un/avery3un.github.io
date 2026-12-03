@@ -3,6 +3,15 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- 让 images/... 这类相对路径永远以网站根目录为准（否则在 /work/openpaths 里会找成 /work/images/...） -->
+  <script>
+    (function () {
+      var m = location.pathname.match(/^(.*?\/)(?:(?:about|play|work)(?:\/[a-z0-9-]+)?\/?)?(?:index\.html)?$/);
+      var b = document.createElement('base');
+      b.href = m ? m[1] : '/';
+      document.head.appendChild(b);
+    })();
+  </script>
   <title>Avery Sun</title>
   <meta name="description" content="Avery Sun makes ideas click, stories stick, and little things matter.">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✨</text></svg>">
@@ -104,11 +113,12 @@
 
   <!-- ───── ABOUT ─────
        · 自我介绍：改 about-intro 里的两句话（电脑上一句一行）
-       · 工作证：改 crew-pass 里的文字；签名图在 images/handwriting/signature.png；头像 avatar.png 放进 images/about/
+       · 工作证：改 crew-pass 里的文字；签名图在 images/handwriting/signature.png；头像 avatar.png 放进 images/about/ 后，把下面 pass-avatar 里的 data-later-src 改成 data-src
        · 拍立得：照片 images/about/xxx.jpg；手写标签 images/handwriting/label-xxx.png（没有时显示斜体文字）
          --pos 控制方形裁切位置：50% 35% = 水平居中、偏上
          摆放位置和角度在 js/about.js 最上面
-       · 便签：note.png 放进 images/about/ 就会替换占位文字 -->
+       · 便签：note.png 放进 images/about/ 后，把下面 sticky 里的 data-later-src 改成 data-src，就会替换占位文字
+         （现在还没有这两张图，先不加载，免得浏览器控制台报 404） -->
   <template id="page-about">
     <section class="about">
       <div class="about-intro">
@@ -185,11 +195,11 @@
                 <div><dt>Minor</dt><dd>Entrepreneurship</dd></div>
               </dl>
             </div>
-            <div class="pass-avatar"><span aria-hidden="true">🦖</span><img class="swap-img" data-src="images/about/avatar.png" alt="" draggable="false"></div>
+            <div class="pass-avatar"><span aria-hidden="true">🦖</span><img class="swap-img" data-later-src="images/about/avatar.png" alt="" draggable="false"></div>
           </article>
 
           <div class="sticky-note">
-            <span class="sticky-text">every little piece makes me.</span><img class="swap-img" data-src="images/about/note.png" alt="every little piece makes me." draggable="false">
+            <span class="sticky-text">every little piece makes me.</span><img class="swap-img" data-later-src="images/about/note.png" alt="every little piece makes me." draggable="false">
           </div>
         </div>
       </div>
@@ -200,7 +210,7 @@
        · 列表顺序就是下面 <a class="work-item"> 的顺序
        · 封面是代码画的小场景，写在更下面的 <template id="cover-xxx"> 里
        · 封面用到的素材：
-           images/work/openpaths/demo.mp4       （手机里循环播放的录屏）
+           images/work/openpaths/                （OpenPaths 的书桌照片、App 截图、录屏，文字在 data/work/openpaths.js）
            images/work/vice-versa/1.jpg ~ 6.jpg （小红书笔记卡片的图，名字在 js/work.js 最上面）
            images/work/tcssa/1.jpg ~ 3.jpg      （门票后面的三张活动照片）
          没放图片时会显示柔和的色块占位 -->
@@ -208,15 +218,15 @@
     <section class="work" data-work>
       <a class="work-item" href="work/openpaths" data-route="work/openpaths">
         <div class="play-card wc" data-cover="openpaths" aria-hidden="true"></div>
-        <p class="work-meta"><span class="work-name">OpenPaths</span><span class="work-year">2026</span></p>
+        <p class="work-meta"><span class="work-name">From Figma prototype to AI-powered product</span><span class="work-year">2026</span></p>
       </a>
-      <a class="work-item" href="work/vice-versa" data-route="work/vice-versa">
+      <a class="work-item" href="work/vice-versa" data-route="work/vice-versa" data-draft="viceVersa" data-draft-soon>
         <div class="play-card wc" data-cover="vice-versa" aria-hidden="true"></div>
-        <p class="work-meta"><span class="work-name">Vice Versa</span><span class="work-year">2025</span></p>
+        <p class="work-meta"><span class="work-name">Campaign strategy, from data to launch</span><span class="work-year">2025</span></p>
       </a>
-      <a class="work-item" href="work/tcssa" data-route="work/tcssa">
+      <a class="work-item" href="work/tcssa" data-route="work/tcssa" data-draft="tcssa" data-draft-soon>
         <div class="play-card wc" data-cover="tcssa" aria-hidden="true"></div>
-        <p class="work-meta"><span class="work-name">TCSSA</span><span class="work-year">2024–now</span></p>
+        <p class="work-meta"><span class="work-name">Event planning and $7K+ in sponsorships</span><span class="work-year">2024–now</span></p>
       </a>
     </section>
   </template>
@@ -224,26 +234,8 @@
   <!-- ───── WORK 详情页（三个项目共用同一个版式）─────
        改文字：直接改下面三个 template 里的内容 -->
   <template id="page-work-openpaths">
-    <article class="case" data-work>
-      <a class="case-back" href="work" data-route="work">← all work</a>
-      <header class="case-head">
-        <h2 class="case-title">OpenPaths</h2>
-        <p class="case-year">2026</p>
-      </header>
-      <p class="case-lede">An app that helps people who feel overwhelmed find the right kind of support, one small step at a time.</p>
-      <dl class="case-facts">
-        <div><dt>Role</dt><dd>Product builder</dd></div>
-        <div><dt>Team</dt><dd>—</dd></div>
-        <div><dt>Tools</dt><dd>—</dd></div>
-      </dl>
-      <div class="play-card wc case-cover" data-cover="openpaths" aria-hidden="true"></div>
-      <section class="case-body">
-        <div class="case-block"><h3>Overview</h3><p>Project write-up coming soon.</p></div>
-        <div class="case-block"><h3>Process</h3><p>Project write-up coming soon.</p></div>
-        <div class="case-block"><h3>Outcome</h3><p>Project write-up coming soon.</p></div>
-      </section>
-      <a class="case-next" href="work/vice-versa" data-route="work/vice-versa"><span>next</span>Vice Versa →</a>
-    </article>
+    <!-- OpenPaths 详情页：内容全部在 data/work/openpaths.js 里改，页面由 js/openpaths.js 生成 -->
+    <article class="case opc" data-work data-case="openpaths"></article>
   </template>
 
   <template id="page-work-vice-versa">
@@ -293,52 +285,6 @@
   </template>
 
   <!-- ───── WORK 封面场景（列表和详情页共用）───── -->
-  <template id="cover-openpaths">
-    <div class="wc-scene op">
-      <svg class="op-tree" viewBox="0 0 560 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-        <g class="op-edges">
-          <path d="M280 24 C280 70 150 64 150 110"/><path d="M280 24 C280 70 410 64 410 110"/>
-          <path d="M150 110 C150 160 80 160 80 210"/><path d="M150 110 C150 160 210 160 210 210"/>
-          <path d="M410 110 C410 160 350 160 350 210"/><path d="M410 110 C410 160 480 160 480 210"/>
-          <path d="M80 210 C80 270 46 262 46 320"/><path d="M80 210 C80 270 116 262 116 320"/>
-          <path d="M210 210 C210 270 180 262 180 320"/><path d="M210 210 C210 270 240 262 240 320"/>
-          <path d="M350 210 C350 270 320 262 320 320"/><path d="M350 210 C350 270 380 262 380 320"/>
-          <path d="M480 210 C480 270 446 262 446 320"/><path d="M480 210 C480 270 514 262 514 320"/>
-          <path d="M46 320 v46 M116 320 v46 M180 320 v46 M240 320 v46 M320 320 v46 M380 320 v46 M446 320 v46 M514 320 v46" stroke-dasharray="2 5"/>
-        </g>
-        <path class="op-path" pathLength="1" d="M280 24 C280 70 410 64 410 110 C410 160 480 160 480 210 C480 270 514 262 514 320 L514 366"/>
-        <g class="op-nodes">
-          <circle cx="280" cy="24" r="4"/><circle cx="150" cy="110" r="4"/><circle cx="410" cy="110" r="4"/>
-          <circle cx="80" cy="210" r="4"/><circle cx="210" cy="210" r="4"/><circle cx="350" cy="210" r="4"/><circle cx="480" cy="210" r="4"/>
-          <circle cx="46" cy="320" r="4"/><circle cx="116" cy="320" r="4"/><circle cx="180" cy="320" r="4"/><circle cx="240" cy="320" r="4"/>
-          <circle cx="320" cy="320" r="4"/><circle cx="380" cy="320" r="4"/><circle cx="446" cy="320" r="4"/><circle cx="514" cy="320" r="4"/>
-        </g>
-        <g class="op-hi">
-          <circle cx="280" cy="24" r="4" style="--d:0s"/><circle cx="410" cy="110" r="4" style="--d:.3s"/>
-          <circle cx="480" cy="210" r="4" style="--d:.6s"/><circle cx="514" cy="320" r="4" style="--d:.9s"/>
-        </g>
-      </svg>
-
-      <div class="op-phone">
-        <div class="op-screen">
-          <div class="op-app">
-            <p class="op-app-title">OpenPaths</p>
-            <span class="op-app-msg is-in"></span>
-            <span class="op-app-msg is-out"></span>
-            <span class="op-app-msg is-in short"></span>
-            <span class="op-app-chip"></span><span class="op-app-chip"></span><span class="op-app-chip"></span>
-            <span class="op-app-input"></span>
-          </div>
-          <video class="op-video" muted loop playsinline preload="none" data-src="images/work/openpaths/demo.mp4"></video>
-        </div>
-        <span class="op-island"></span>
-      </div>
-
-      <div class="op-bubble b1" style="--i:0"><span>I'm feeling overwhelmed…</span></div>
-      <div class="op-bubble b2 is-blue" style="--i:1"><span>Here's who can help →</span></div>
-      <div class="op-bubble b3" style="--i:2"><span class="op-typing"><i></i><i></i><i></i></span></div>
-    </div>
-  </template>
 
   <template id="cover-vice-versa">
     <div class="wc-scene vv">
@@ -395,18 +341,21 @@
         <div class="play-card reel-card" data-movies></div>
       </figure>
 
-      <figure class="play-item">
+      <figure class="play-item" data-draft="friends">
         <div class="play-card stk-card" data-friends></div>
       </figure>
 
     </section>
   </template>
 
+  <script src="config.js"></script>
   <script src="data/music.js"></script>
   <script src="data/movies.js"></script>
   <script src="data/friends.js"></script>
   <script src="js/about.js"></script>
   <script src="js/play.js"></script>
+  <script src="data/work/openpaths.js"></script>
+  <script src="js/openpaths.js"></script>
   <script src="js/work.js"></script>
   <script src="js/main.js"></script>
 </body>

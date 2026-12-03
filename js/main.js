@@ -70,6 +70,7 @@
       a.setAttribute('href', BASE + a.dataset.route);
     });
   }
+  window.Site = { fixLinks: fixLinks };
 
   /* ---------- 可替换图片：<img data-src="..."> 存在就显示图片、隐藏它前面的占位；
      不存在就继续显示占位（代码画的线条 / 斜体文字） ---------- */
@@ -137,6 +138,7 @@
       if (token !== renderToken) return;
       if (cleanupPage) { cleanupPage(); cleanupPage = null; }
       view.replaceChildren(tpl.content.cloneNode(true));
+      applyDrafts(view);
       view.dataset.page = section(route);
       fixLinks(view);
       var setup = PAGE_SETUP[section(route)];
@@ -159,9 +161,41 @@
     }, 200);
   }
 
+  /* ---------- 草稿开关（config.js）：线上隐藏还没做完的部分 ----------
+     data-draft="开关名"：开关为 false 时在线上删掉；
+     再加 data-draft-soon：不删，换成一行不可点的“标题 + coming soon” */
+  var DRAFT = window.SITE_DRAFT || { show: function () { return true; }, routeVisible: function () { return true; } };
+  function applyDrafts(root) {
+    root.querySelectorAll('[data-draft]').forEach(function (n) {
+      if (DRAFT.show(n.getAttribute('data-draft'))) return;
+      if (!n.hasAttribute('data-draft-soon')) { n.remove(); return; }
+      var name = n.querySelector('.work-name');
+      var soon = document.createElement('div');
+      soon.className = 'work-item is-soon';
+      var meta = document.createElement('p');
+      meta.className = 'work-meta';
+      var a = document.createElement('span');
+      a.className = 'work-name';
+      a.textContent = name ? name.textContent : '';
+      var b = document.createElement('span');
+      b.className = 'work-year';
+      b.textContent = 'coming soon';
+      meta.appendChild(a);
+      meta.appendChild(b);
+      soon.appendChild(meta);
+      n.replaceWith(soon);
+    });
+  }
+
   function go(route, opts) {
     opts = opts || {};
     if (!ROUTES[route]) route = DEFAULT_ROUTE;
+    // 线上还没开放的详情页：跳回 work 列表
+    if (!DRAFT.routeVisible(route)) {
+      route = 'work';
+      opts.push = false;
+      try { history.replaceState({ route: route }, '', BASE + route + location.search); } catch (e) {}
+    }
 
     setActive(route);
     document.title = SITE_NAME + ' — ' + ROUTES[route];
