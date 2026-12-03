@@ -288,6 +288,81 @@
     footer.classList.add('in-view');
   }
 
+  /* ---------- 底部 Email：点击复制邮箱 ----------
+     成功：文字变成 "Email copied ✓"，约 2 秒后变回
+     浏览器不让复制：直接显示邮箱地址，方便手动选中复制 */
+  var mailBtn = document.querySelector('.copy-email');
+  if (mailBtn) {
+    var mailLabel = mailBtn.querySelector('.copy-label');
+    var email = mailBtn.getAttribute('data-email');
+    var resetTimer = null, swapTimer = null;
+
+    // 换文字：先淡出，量好新宽度，宽度和文字一起平滑过渡
+    var setLabel = function (text, state) {
+      clearTimeout(swapTimer);
+      var from = mailBtn.getBoundingClientRect().width;
+      mailBtn.style.width = from + 'px';
+      mailBtn.classList.add('is-swapping');
+      swapTimer = setTimeout(function () {
+        mailLabel.textContent = text;
+        mailBtn.classList.remove('is-copied', 'is-manual');
+        if (state) mailBtn.classList.add(state);
+        mailBtn.style.width = '';
+        var to = mailBtn.getBoundingClientRect().width;
+        mailBtn.style.width = from + 'px';
+        void mailBtn.offsetWidth;
+        mailBtn.style.width = to + 'px';
+        mailBtn.classList.remove('is-swapping');
+      }, 150);
+    };
+    var reset = function () { setLabel('Email', ''); };
+
+    var fallbackCopy = function () {
+      try {
+        var ta = document.createElement('textarea');
+        ta.value = email;
+        ta.setAttribute('readonly', '');
+        ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0;';
+        document.body.appendChild(ta);
+        ta.select();
+        var ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+        return ok;
+      } catch (e) { return false; }
+    };
+    var copied = function () {
+      setLabel('Email copied \u2713', 'is-copied');
+      clearTimeout(resetTimer);
+      resetTimer = setTimeout(reset, 2000);
+    };
+    var manual = function () {
+      setLabel(email, 'is-manual');
+      // 换好文字后自动选中邮箱，按 ⌘C / Ctrl+C 就能复制
+      setTimeout(function () {
+        try {
+          var range = document.createRange();
+          range.selectNodeContents(mailLabel);
+          var sel = window.getSelection();
+          sel.removeAllRanges();
+          sel.addRange(range);
+        } catch (e) {}
+      }, 200);
+      clearTimeout(resetTimer);
+      resetTimer = setTimeout(reset, 8000);
+    };
+
+    mailBtn.addEventListener('click', function () {
+      if (mailBtn.classList.contains('is-manual')) return;   // 正在显示地址时，让用户自己选中
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(email).then(copied, function () {
+          fallbackCopy() ? copied() : manual();
+        });
+      } else {
+        fallbackCopy() ? copied() : manual();
+      }
+    });
+  }
+
   /* 年份自动更新 */
   var year = document.getElementById('year');
   if (year) year.textContent = new Date().getFullYear();
